@@ -192,6 +192,21 @@ static inline psa_status_t psa_driver_wrapper_sign_message(
             return( status );
 #endif /* PSA_CRYPTO_DRIVER_CC3XX */
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
+#if defined(TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED)
+            if( PSA_KEY_TYPE_IS_ML_DSA( psa_get_key_type( attributes ) ) ||
+                PSA_ALG_IS_ML_DSA( alg ) )
+                return( tf_psa_crypto_mldsa_sign_message(
+                            attributes,
+                            key_buffer,
+                            key_buffer_size,
+                            alg,
+                            input,
+                            input_length,
+                            signature,
+                            signature_size,
+                            signature_length ) );
+#endif /* TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED */
+
             return( psa_sign_message_builtin( attributes,
                                               key_buffer,
                                               key_buffer_size,
@@ -279,6 +294,20 @@ static inline psa_status_t psa_driver_wrapper_verify_message(
             return( status );
 #endif /* PSA_CRYPTO_DRIVER_CC3XX */
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
+#if defined(TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED)
+            if( PSA_KEY_TYPE_IS_ML_DSA( psa_get_key_type( attributes ) ) ||
+                PSA_ALG_IS_ML_DSA( alg ) )
+                return( tf_psa_crypto_mldsa_verify_message(
+                            attributes,
+                            key_buffer,
+                            key_buffer_size,
+                            alg,
+                            input,
+                            input_length,
+                            signature,
+                            signature_length ) );
+#endif /* TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED */
+
             return( psa_verify_message_builtin( attributes,
                                                 key_buffer,
                                                 key_buffer_size,
@@ -930,6 +959,39 @@ static inline psa_status_t psa_driver_wrapper_import_key(
 
 
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
+
+#if defined(TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED)
+            if( psa_get_key_type( attributes ) == PSA_KEY_TYPE_ML_DSA_KEY_PAIR )
+            {
+                if( ( psa_get_key_bits( attributes ) != 0 &&
+                      psa_get_key_bits( attributes ) != 87 ) ||
+                    data_length != 32 )
+                    return( PSA_ERROR_NOT_SUPPORTED );
+
+                if( key_buffer_size < data_length )
+                    return( PSA_ERROR_BUFFER_TOO_SMALL );
+
+                memcpy( key_buffer, data, data_length );
+                *key_buffer_length = data_length;
+                *bits = 87;
+                return( PSA_SUCCESS );
+            }
+            if( psa_get_key_type( attributes ) == PSA_KEY_TYPE_ML_DSA_PUBLIC_KEY )
+            {
+                if( ( psa_get_key_bits( attributes ) != 0 &&
+                      psa_get_key_bits( attributes ) != 87 ) ||
+                    data_length != 2592 )
+                    return( PSA_ERROR_NOT_SUPPORTED );
+
+                if( key_buffer_size < data_length )
+                    return( PSA_ERROR_BUFFER_TOO_SMALL );
+
+                memcpy( key_buffer, data, data_length );
+                *key_buffer_length = data_length;
+                *bits = 87;
+                return( PSA_SUCCESS );
+            }
+#endif /* TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED */
 
             /* Fell through, meaning no accelerator supports this operation */
             return( psa_import_key_into_slot( attributes,

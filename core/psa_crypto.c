@@ -72,6 +72,10 @@
 
 #include "constant_time_internal.h"
 
+#if defined(TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED)
+#include "psa_crypto_mldsa.h"
+#endif /* TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED */
+
 #if defined(PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER)
 #include "tfm_builtin_key_loader.h"
 #endif /* PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER */
@@ -3077,6 +3081,12 @@ static psa_status_t psa_sign_verify_check_alg(int input_is_message,
                                               psa_algorithm_t alg)
 {
     if (input_is_message) {
+#if defined(TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED)
+        if (PSA_ALG_IS_ML_DSA(alg)) {
+            return PSA_SUCCESS;
+        }
+#endif /* TF_PSA_CRYPTO_PQCP_MLDSA_ENABLED */
+
         if (!PSA_ALG_IS_SIGN_MESSAGE(alg)) {
             return PSA_ERROR_INVALID_ARGUMENT;
         }
