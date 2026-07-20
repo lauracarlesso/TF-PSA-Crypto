@@ -15,7 +15,7 @@
 #include <mbedtls/platform.h>
 
 #if defined(TF_PSA_CRYPTO_PQCP_OWN_SHAKE)
-#include "../mldsa-native/mldsa/src/fips202/fips202.h"
+#include "src/fips202/fips202.h"
 
 /* The mldsa-native header defines the SHAKE context types, declares
  * the functions that work on that type, and declares macros mld_xxx.
