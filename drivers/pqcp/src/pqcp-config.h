@@ -55,6 +55,12 @@
  */
 #define MLD_CONFIG_NAMESPACE_PREFIX tf_psa_crypto_pqcp_mldsa
 
+/* Reduce the size of the working buffers used by mldsa-native. This roughly
+ * halves the static buffer required by the PQCP bump allocator (from ~128 KB
+ * to ~65 KB for ML-DSA-87), which is necessary to fit within the crypto
+ * partition's data region on RAM-constrained targets. */
+#define MLD_CONFIG_REDUCE_RAM
+
 /* We have not integrated our RNG into mldsa-native. Instead, we call
  * lower-level deterministic functions directly, and take care of the RNG
  * calls ourselves. */
