@@ -15,13 +15,17 @@
 #ifndef TF_PSA_CRYPTO_TF_PSA_CRYPTO_PLATFORM_REQUIREMENTS_H
 #define TF_PSA_CRYPTO_TF_PSA_CRYPTO_PLATFORM_REQUIREMENTS_H
 
- /* Do not try to use the library extension with ATfE toolchain */
-#if !defined(__GNUC__) || !defined(__clang_major__)
+ /* Do not try to use the C11 Annex K bounds-checking library extension with
+  * the ATfE toolchain or with picolibc. Picolibc's <string.h> and <stdlib.h>
+  * reference Annex K helper types (__errno_t, __rsize_t, constraint_handler_t)
+  * that are not provided in the Zephyr SDK configuration, so requesting the
+  * extension there breaks the build. */
+#if (!defined(__GNUC__) || !defined(__clang_major__)) && !defined(CONFIG_PICOLIBC)
 #ifndef __STDC_WANT_LIB_EXT1__
 /* Ask for the C11 gmtime_s() and memset_s() if available */
 #define __STDC_WANT_LIB_EXT1__ 1
 #endif
-#endif /* !__GNUC__ || !__clang_major__ */
+#endif /* (!__GNUC__ || !__clang_major__) && !CONFIG_PICOLIBC */
 
 #if !defined(_POSIX_C_SOURCE)
 /* For standards-compliant access to
